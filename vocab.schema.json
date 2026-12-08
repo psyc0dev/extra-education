@@ -1,0 +1,63 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://extra-education.local/authoring/vocab.schema.json",
+  "title": "Authoring kit — vocabulary",
+  "description": "Envelope for vocabulary flashcard imports. kitVersion 1. Mirrors CreateBuilderVocabulary: word, part_of_speech, theme, definition, and example_sentence are required; synonyms are optional and trimmed.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["kitVersion", "items"],
+  "properties": {
+    "kitVersion": {
+      "const": 1,
+      "type": "integer",
+      "description": "Schema version. Must be 1 for this file."
+    },
+    "items": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 500,
+      "description": "1-500 vocabulary cards per import. Imports are append-only; an existing word is rejected.",
+      "items": { "$ref": "#/$defs/vocab" }
+    }
+  },
+  "$defs": {
+    "vocab": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["word", "part_of_speech", "theme", "definition", "example_sentence"],
+      "properties": {
+        "word": {
+          "type": "string",
+          "pattern": "\\S",
+          "description": "Must be unique across vocabulary words (checked against the database at import time)."
+        },
+        "part_of_speech": {
+          "type": "string",
+          "pattern": "\\S",
+          "description": "Free-form word class, e.g. noun, verb, adjective."
+        },
+        "theme": {
+          "enum": [
+            "rhetoric-and-tone",
+            "evidence-and-logic",
+            "science-and-history",
+            "transitions-and-contrast"
+          ]
+        },
+        "definition": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "example_sentence": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "synonyms": {
+          "type": "array",
+          "items": { "type": "string" },
+          "description": "Optional; blank entries are accepted and dropped on import (normalizeSynonyms)."
+        }
+      }
+    }
+  }
+}

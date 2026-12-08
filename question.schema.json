@@ -1,0 +1,222 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://extra-education.local/authoring/question.schema.json",
+  "title": "Authoring kit — questions",
+  "description": "Envelope for question imports. kitVersion 1. Unknown fields are rejected; all rules here mirror backend/internal/store (normalizeQuestionSubject, normalizeQuestionType, normalizeChoices, normalizeCorrectAnswer, NormalizeStudentResponse, normalizeImageURL, taxonomy maps).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["kitVersion", "items"],
+  "properties": {
+    "kitVersion": {
+      "const": 1,
+      "type": "integer",
+      "description": "Schema version. Must be 1 for this file."
+    },
+    "items": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 500,
+      "description": "1-500 question items per import. Imports are append-only.",
+      "items": { "$ref": "#/$defs/question" }
+    }
+  },
+  "$defs": {
+    "question": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["subject", "topic", "difficulty", "prompt"],
+      "properties": {
+        "subject": {
+          "enum": ["english", "reading", "math"],
+          "description": "'reading' is a legacy alias normalized to 'english' on import; export emits 'english'."
+        },
+        "theme": {
+          "enum": [
+            "",
+            "craft-and-structure",
+            "information-and-ideas",
+            "expression-of-ideas",
+            "standard-english-conventions",
+            "algebra",
+            "advanced-math",
+            "problem-solving-and-data",
+            "geometry-and-trigonometry"
+          ],
+          "description": "Canonical theme. Optional: omit it, or send \"\", to derive the theme from subject+topic (canonicalTopicTheme); export may emit \"\" for legacy rows. A non-empty value must match the topic's theme."
+        },
+        "topic": {
+          "enum": [
+            "words-in-context",
+            "text-structure-and-purpose",
+            "cross-text-connections",
+            "central-ideas",
+            "evidence-use",
+            "inferences",
+            "rhetorical-synthesis",
+            "transitions",
+            "boundaries",
+            "form-and-structure",
+            "linear-equations",
+            "linear-functions",
+            "systems-and-inequalities",
+            "quadratics",
+            "nonlinear-functions",
+            "equivalent-expressions",
+            "ratios-and-rates",
+            "percentages-and-probability",
+            "data-and-scatterplots",
+            "area-and-volume",
+            "triangles-and-trig",
+            "circles"
+          ]
+        },
+        "difficulty": {
+          "enum": ["easy", "medium", "hard"]
+        },
+        "passage": {
+          "type": "string",
+          "description": "Optional stimulus text. Empty string is allowed. Math uses $...$ / $$...$$ LaTeX delimiters."
+        },
+        "image_url": {
+          "type": "string",
+          "pattern": "^(|https://[^\\s/]+(?:/[^\\s]*)?|/api/v1/media/[a-f0-9]{16,64})$",
+          "not": { "pattern": "\\.\\." },
+          "description": "Empty, an https URL, or an uploaded /api/v1/media/<16-64 lowercase hex> path. http:// is rejected."
+        },
+        "prompt": {
+          "type": "string",
+          "pattern": "\\S",
+          "description": "Question text; must contain a non-whitespace character. Math uses $...$ / $$...$$ LaTeX delimiters."
+        },
+        "choices": {
+          "type": "array",
+          "items": { "type": "string", "pattern": "\\S" },
+          "description": "Closed questions need exactly 4 choices; open questions need none (empty array or omitted). Choices may contain $...$ math."
+        },
+        "correct_index": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 3,
+          "description": "Closed questions: 0-based index of the correct choice. Open questions: 0 (inert sentinel)."
+        },
+        "explanation": {
+          "type": "string",
+          "description": "Optional; shown after answering. May contain $...$ math."
+        },
+        "question_type": {
+          "enum": ["closed", "open"],
+          "description": "Optional; defaults to 'closed'."
+        },
+        "correct_answer": {
+          "type": "string",
+          "description": "Open questions only; must be a canonical answer accepted by NormalizeStudentResponse (math subject only). Closed questions must omit it or send \"\"."
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": { "subject": { "enum": ["english", "reading"] } },
+            "required": ["subject"]
+          },
+          "then": {
+            "properties": {
+              "topic": {
+                "enum": [
+                  "words-in-context",
+                  "text-structure-and-purpose",
+                  "cross-text-connections",
+                  "central-ideas",
+                  "evidence-use",
+                  "inferences",
+                  "rhetorical-synthesis",
+                  "transitions",
+                  "boundaries",
+                  "form-and-structure"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": { "subject": { "const": "math" } },
+            "required": ["subject"]
+          },
+          "then": {
+            "properties": {
+              "topic": {
+                "enum": [
+                  "linear-equations",
+                  "linear-functions",
+                  "systems-and-inequalities",
+                  "quadratics",
+                  "nonlinear-functions",
+                  "equivalent-expressions",
+                  "ratios-and-rates",
+                  "percentages-and-probability",
+                  "data-and-scatterplots",
+                  "area-and-volume",
+                  "triangles-and-trig",
+                  "circles"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "description": "topic -> theme pairing from canonicalTopicTheme. One branch matches the required topic; theme may be absent or \"\" (derive) or must equal the branch's theme.",
+          "oneOf": [
+            { "properties": { "topic": { "const": "words-in-context" }, "theme": { "enum": ["", "craft-and-structure"] } } },
+            { "properties": { "topic": { "const": "text-structure-and-purpose" }, "theme": { "enum": ["", "craft-and-structure"] } } },
+            { "properties": { "topic": { "const": "cross-text-connections" }, "theme": { "enum": ["", "craft-and-structure"] } } },
+            { "properties": { "topic": { "const": "central-ideas" }, "theme": { "enum": ["", "information-and-ideas"] } } },
+            { "properties": { "topic": { "const": "evidence-use" }, "theme": { "enum": ["", "information-and-ideas"] } } },
+            { "properties": { "topic": { "const": "inferences" }, "theme": { "enum": ["", "information-and-ideas"] } } },
+            { "properties": { "topic": { "const": "rhetorical-synthesis" }, "theme": { "enum": ["", "expression-of-ideas"] } } },
+            { "properties": { "topic": { "const": "transitions" }, "theme": { "enum": ["", "expression-of-ideas"] } } },
+            { "properties": { "topic": { "const": "boundaries" }, "theme": { "enum": ["", "standard-english-conventions"] } } },
+            { "properties": { "topic": { "const": "form-and-structure" }, "theme": { "enum": ["", "standard-english-conventions"] } } },
+            { "properties": { "topic": { "const": "linear-equations" }, "theme": { "enum": ["", "algebra"] } } },
+            { "properties": { "topic": { "const": "linear-functions" }, "theme": { "enum": ["", "algebra"] } } },
+            { "properties": { "topic": { "const": "systems-and-inequalities" }, "theme": { "enum": ["", "algebra"] } } },
+            { "properties": { "topic": { "const": "quadratics" }, "theme": { "enum": ["", "advanced-math"] } } },
+            { "properties": { "topic": { "const": "nonlinear-functions" }, "theme": { "enum": ["", "advanced-math"] } } },
+            { "properties": { "topic": { "const": "equivalent-expressions" }, "theme": { "enum": ["", "advanced-math"] } } },
+            { "properties": { "topic": { "const": "ratios-and-rates" }, "theme": { "enum": ["", "problem-solving-and-data"] } } },
+            { "properties": { "topic": { "const": "percentages-and-probability" }, "theme": { "enum": ["", "problem-solving-and-data"] } } },
+            { "properties": { "topic": { "const": "data-and-scatterplots" }, "theme": { "enum": ["", "problem-solving-and-data"] } } },
+            { "properties": { "topic": { "const": "area-and-volume" }, "theme": { "enum": ["", "geometry-and-trigonometry"] } } },
+            { "properties": { "topic": { "const": "triangles-and-trig" }, "theme": { "enum": ["", "geometry-and-trigonometry"] } } },
+            { "properties": { "topic": { "const": "circles" }, "theme": { "enum": ["", "geometry-and-trigonometry"] } } }
+          ]
+        },
+        {
+          "if": {
+            "properties": { "question_type": { "const": "open" } },
+            "required": ["question_type"]
+          },
+          "then": {
+            "required": ["correct_answer"],
+            "properties": {
+              "subject": { "const": "math" },
+              "choices": { "type": "array", "maxItems": 0 },
+              "correct_index": { "type": "integer", "const": 0 },
+              "correct_answer": {
+                "type": "string",
+                "pattern": "^-?(?:\\d{1,5}|\\d{1,4}\\.|\\.\\d{1,4}|\\d{1}\\.\\d{1,3}|\\d{2}\\.\\d{1,2}|\\d{3}\\.\\d{1}|\\d{1}/\\d{1,3}|\\d{2}/\\d{1,2}|\\d{3}/\\d{1})$",
+                "description": "Exact-rational answer: optional leading '-', then at most 5 characters from digits with at most one '.' or one '/'. Denominator must be non-zero (validator parses with NormalizeStudentResponse)."
+              }
+            }
+          },
+          "else": {
+            "required": ["choices", "correct_index"],
+            "properties": {
+              "choices": { "type": "array", "minItems": 4, "maxItems": 4 },
+              "correct_answer": { "type": "string", "maxLength": 0 }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

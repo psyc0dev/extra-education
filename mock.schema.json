@@ -1,0 +1,136 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://extra-education.local/authoring/mock.schema.json",
+  "title": "Authoring kit — mock exams",
+  "description": "Envelope for mock-exam imports. kitVersion 1. A mock's slots take either an existing bank question ID (integer) or a key defined in that mock's own questions array (string). Referenced bank IDs must already exist with mock_id NULL; the database check is reported by the validator, not by this shape.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["kitVersion", "items"],
+  "properties": {
+    "kitVersion": {
+      "const": 1,
+      "type": "integer",
+      "description": "Schema version. Must be 1 for this file."
+    },
+    "items": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 500,
+      "description": "1-500 mock exams per import. Imports are append-only.",
+      "items": { "$ref": "#/$defs/mock" }
+    }
+  },
+  "$defs": {
+    "mock": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "title",
+        "rw_m1_ids",
+        "rw_m2_easy_ids",
+        "rw_m2_hard_ids",
+        "math_m1_ids",
+        "math_m2_easy_ids",
+        "math_m2_hard_ids"
+      ],
+      "properties": {
+        "slug": {
+          "type": "string",
+          "pattern": "\\S",
+          "description": "Optional URL slug. Lowercased on import; must be unique across mock exams. Omit to derive one from the title."
+        },
+        "title": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "description": {
+          "type": "string",
+          "description": "Optional."
+        },
+        "questions": {
+          "type": "array",
+          "maxItems": 500,
+          "description": "Optional inline questions owned by this mock. Every key must be referenced by at least one slot. These questions never appear in the general bank.",
+          "items": { "$ref": "#/$defs/inlineQuestion" }
+        },
+        "rw_m1_ids": {
+          "$ref": "#/$defs/englishSlots",
+          "description": "Reading & Writing Module 1: bank question IDs and/or inline keys."
+        },
+        "rw_m2_easy_ids": {
+          "$ref": "#/$defs/englishSlots",
+          "description": "Reading & Writing Module 2 (easy/medium route): bank question IDs and/or inline keys."
+        },
+        "rw_m2_hard_ids": {
+          "$ref": "#/$defs/englishSlots",
+          "description": "Reading & Writing Module 2 (hard route): bank question IDs and/or inline keys."
+        },
+        "math_m1_ids": {
+          "$ref": "#/$defs/mathSlots",
+          "description": "Math Module 1: bank question IDs and/or inline keys."
+        },
+        "math_m2_easy_ids": {
+          "$ref": "#/$defs/mathSlots",
+          "description": "Math Module 2 (easy/medium route): bank question IDs and/or inline keys."
+        },
+        "math_m2_hard_ids": {
+          "$ref": "#/$defs/mathSlots",
+          "description": "Math Module 2 (hard route): bank question IDs and/or inline keys."
+        }
+      }
+    },
+    "inlineQuestion": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "key",
+        "subject",
+        "topic",
+        "difficulty",
+        "prompt",
+        "choices",
+        "correct_index"
+      ],
+      "properties": {
+        "key": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{1,64}$",
+          "description": "Local key used by this mock's slots. Unique within the mock item."
+        },
+        "subject": { "enum": ["english", "reading", "math"] },
+        "theme": { "type": "string" },
+        "topic": { "type": "string" },
+        "difficulty": { "enum": ["easy", "medium", "hard"] },
+        "passage": { "type": "string" },
+        "image_url": { "type": "string" },
+        "prompt": { "type": "string", "pattern": "\\S" },
+        "choices": {
+          "type": "array",
+          "items": { "type": "string", "pattern": "\\S" }
+        },
+        "correct_index": { "type": "integer", "minimum": 0, "maximum": 3 },
+        "explanation": { "type": "string" },
+        "question_type": { "enum": ["closed", "open"] },
+        "correct_answer": { "type": "string" }
+      }
+    },
+    "slot": {
+      "oneOf": [
+        { "type": "integer", "minimum": 1 },
+        { "type": "string", "pattern": "^[A-Za-z0-9_-]{1,64}$" }
+      ]
+    },
+    "englishSlots": {
+      "type": "array",
+      "description": "Bank IDs of english questions and/or keys of inline english questions. May be empty; unique items.",
+      "items": { "$ref": "#/$defs/slot" },
+      "uniqueItems": true
+    },
+    "mathSlots": {
+      "type": "array",
+      "description": "Bank IDs of math questions and/or keys of inline math questions. May be empty; unique items.",
+      "items": { "$ref": "#/$defs/slot" },
+      "uniqueItems": true
+    }
+  }
+}
