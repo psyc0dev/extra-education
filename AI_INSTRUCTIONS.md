@@ -170,6 +170,22 @@ Every file is one object with exactly two fields:
 
 Wrap every math expression in `$...$` for inline math, or `$$...$$` for display
 math. Inside the delimiters use LaTeX. Plain prose outside them stays plain.
+Delimit the whole expression, not just the exponent: `$f(x)=x^2+3x-4$`, not
+`f(x) = x^2 + 3x - 4`. Never use Unicode superscripts (², ³), bare `^`, `√`,
+`π`, `θ`, `°`, or comparison symbols outside the delimiters.
+
+A standalone equation goes in its own display block, with a blank line before
+and after it, and the prose starts on a new line:
+
+```text
+$$f(x)=90+80x$$
+
+For a certain type of repair, the function $f$ gives the total amount…
+```
+
+Never glue prose to the closing delimiter (`$$f(x)=90+80x$$For…`) and never
+put a display equation in the middle of a sentence. Short references to a
+variable stay inline: `the function $f$`, `$x$ hours`.
 
 - powers: `$x^2$`, `$x^{n+1}$`
 - subscripts: `$a_1$`, `$a_{n}$`
@@ -257,16 +273,27 @@ Read these as hard requirements.
    never an en/em dash or a Unicode minus. Em dashes in passage, prompt, and
    explanation prose are allowed; ASCII is preferred. No other Unicode
    punctuation in JSON syntax.
-8. No trailing commas, no comments, no BOM, plain UTF-8. A file that starts with
+8. Math must be KaTeX-delimited even when it looks short. `$x^2$`, not `x²`;
+   `$f(x)=x^2+3x$`, not `f(x) = x^2 + 3x`; `$\frac{3}{4}$`, not `3/4` when the
+   slash is a fraction. Never put bare `^`, Unicode superscripts (², ³), `√`,
+   `π`, `θ`, `°`, `≤`, `≥`, `≠`, `±`, `×`, `÷`, or `≈` outside `$...$` in a math
+   question. The import/commit validator rejects them.
+   One expression is one math segment: write `$f(x)=3x^2-5x$`, never
+   `$f$($x$) = 3$x^{2}$ - 5$x$`; write `$t=12s+13$`, never `$t$ = 12$s$ + 13`;
+   write `$y=3x+5$`, never `$y$ = $3x$ + 5`. Inside math use LaTeX only: `-` not
+   `−`, `\pi` not `π`, `\sqrt{a}` not `√a`, `\le` not `≤`, `\cdot` not `·`, and
+   `$20^\circ\text{C}$` not `20°C`. A literal dollar sign in a price is `\$`.
+   Converter leftovers (`@@M6@@`, the word `undefined` inside math) are rejected.
+9. No trailing commas, no comments, no BOM, plain UTF-8. A file that starts with
    an invisible byte-order mark fails to parse.
-9. Use `english` for the subject. `reading` is only a legacy alias for old
+10. Use `english` for the subject. `reading` is only a legacy alias for old
    rows; do not use it for new content.
-10. One kind per file: questions, mocks, and vocabulary are three separate
+11. One kind per file: questions, mocks, and vocabulary are three separate
     imports. Never mix them in one payload.
-11. A single import may reference at most 2,000 distinct question IDs in total,
+12. A single import may reference at most 2,000 distinct question IDs in total,
     and at most 500 IDs in any one module array. Reusing an ID across modules or
     across mocks is fine.
-12. The whole paste — your envelope plus the wrapper the app sends — must stay
+13. The whole paste — your envelope plus the wrapper the app sends — must stay
     under 1 MiB (1,048,576 bytes). 500 items with long passages can exceed it;
     when that happens, split the content into smaller imports instead of
     shortening the passages.
@@ -353,3 +380,4 @@ Never ask for another file; everything you need is in this pack.
    the dry run passes.
 5. Import questions before mocks. Mocks reference the question IDs the app
    returned for the questions you already imported.
+

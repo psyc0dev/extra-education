@@ -101,15 +101,16 @@
         "theme": { "type": "string" },
         "topic": { "type": "string" },
         "difficulty": { "enum": ["easy", "medium", "hard"] },
-        "passage": { "type": "string" },
+        "passage": { "type": "string", "description": "Math must wrap the whole expression in $...$ / $$...$$ KaTeX delimiters; a standalone equation uses its own $$...$$ block with blank lines before and after. Never Unicode superscripts or bare ^ outside math. One expression stays one math segment; inside math use LaTeX only (\\pi, \\sqrt{a}, \\le, \\cdot, ^\\circ\\text{C}); a price dollar sign is \\$." },
         "image_url": { "type": "string" },
-        "prompt": { "type": "string", "pattern": "\\S" },
+        "prompt": { "type": "string", "pattern": "\\S", "description": "Math must wrap the whole expression in $...$ / $$...$$ KaTeX delimiters; a standalone equation uses its own $$...$$ block with blank lines before and after. Never Unicode superscripts or bare ^ outside math. One expression stays one math segment; inside math use LaTeX only (\\pi, \\sqrt{a}, \\le, \\cdot, ^\\circ\\text{C}); a price dollar sign is \\$." },
         "choices": {
           "type": "array",
-          "items": { "type": "string", "pattern": "\\S" }
+          "items": { "type": "string", "pattern": "\\S" },
+          "description": "Math choices must wrap the whole expression in $...$ / $$...$$ KaTeX delimiters. One expression stays one math segment; inside math use LaTeX only, never Unicode symbols."
         },
         "correct_index": { "type": "integer", "minimum": 0, "maximum": 3 },
-        "explanation": { "type": "string" },
+        "explanation": { "type": "string", "description": "Math must wrap the whole expression in $...$ / $$...$$ KaTeX delimiters. One expression stays one math segment; inside math use LaTeX only, never Unicode symbols or converter leftovers such as @@M6@@." },
         "question_type": { "enum": ["closed", "open"] },
         "correct_answer": { "type": "string" }
       }
@@ -134,3 +135,4 @@
     }
   }
 }
+

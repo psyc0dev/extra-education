@@ -75,7 +75,7 @@
         },
         "passage": {
           "type": "string",
-          "description": "Optional stimulus text. Empty string is allowed. Math uses $...$ / $$...$$ LaTeX delimiters."
+          "description": "Optional stimulus text. Empty string is allowed. Math must wrap the whole expression in $...$ / $$...$$ KaTeX delimiters; a standalone equation uses its own $$...$$ block with blank lines before and after. Never use Unicode superscripts or bare ^ outside math. One expression stays one math segment: write $f(x)=3x^2$, never $f$($x$) = 3$x^{2}$; one math segment must not be split by an operator such as $y$ = $3x$ + 5. Inside $...$ use LaTeX only (- not \u2212, \\pi not \u03c0, \\sqrt{a}, \\le, \\cdot, ^\\circ\\text{C}); a price dollar sign is \\$."
         },
         "image_url": {
           "type": "string",
@@ -86,12 +86,12 @@
         "prompt": {
           "type": "string",
           "pattern": "\\S",
-          "description": "Question text; must contain a non-whitespace character. Math uses $...$ / $$...$$ LaTeX delimiters."
+          "description": "Question text; must contain a non-whitespace character. Math must wrap the whole expression in $...$ / $$...$$ KaTeX delimiters; a standalone equation uses its own $$...$$ block with blank lines before and after. Never use Unicode superscripts or bare ^ outside math. One expression stays one math segment: write $f(x)=3x^2$, never $f$($x$) = 3$x^{2}$; one math segment must not be split by an operator such as $y$ = $3x$ + 5. Inside $...$ use LaTeX only (- not \u2212, \\pi not \u03c0, \\sqrt{a}, \\le, \\cdot, ^\\circ\\text{C}); a price dollar sign is \\$."
         },
         "choices": {
           "type": "array",
           "items": { "type": "string", "pattern": "\\S" },
-          "description": "Closed questions need exactly 4 choices; open questions need none (empty array or omitted). Choices may contain $...$ math."
+          "description": "Closed questions need exactly 4 choices; open questions need none (empty array or omitted). Choices must wrap the whole math expression in $...$ / $$...$$ KaTeX delimiters. One expression stays one math segment; inside math use LaTeX only (\\sqrt{a}, \\le, \\cdot, ^\\circ\\text{C}), never Unicode symbols."
         },
         "correct_index": {
           "type": "integer",
@@ -101,7 +101,7 @@
         },
         "explanation": {
           "type": "string",
-          "description": "Optional; shown after answering. May contain $...$ math."
+          "description": "Optional; shown after answering. Math must wrap the whole expression in $...$ / $$...$$ KaTeX delimiters. One expression stays one math segment; inside math use LaTeX only (\\pi, \\sqrt{a}, \\le, \\cdot), never Unicode symbols or converter leftovers such as @@M6@@."
         },
         "question_type": {
           "enum": ["closed", "open"],
@@ -220,3 +220,5 @@
     }
   }
 }
+
+

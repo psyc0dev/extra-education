@@ -17,8 +17,13 @@ The machine-readable rules live in:
 The backend validator enforces exactly these rules. `ERROR_CODES.md` lists every
 error the validator can return and how to fix it.
 
-Question text may contain math. Wrap it in `$...$` (inline) or `$$...$$`
-(display) and use LaTeX inside; see `AI_INSTRUCTIONS.md` §3e.
+Question text may contain math. Wrap the **whole expression** in `$...$`
+(inline) or `$$...$$` (display) and use LaTeX inside; see
+`AI_INSTRUCTIONS.md` §3e. A standalone equation goes in its own `$$...$$`
+block with a blank line before and after; prose follows on a new line. Never
+glue text to a closing delimiter. Never use Unicode superscripts (²), bare
+`^`, `√`, `π`, `θ`, `°`, or comparison symbols outside the delimiters — the
+importer rejects them in math questions.
 
 ## Envelope
 
@@ -281,7 +286,10 @@ tests, or the question export. Every inline key must be referenced by a slot.
 An undefined key fails with `unknown_question_key`; a repeated key fails with
 `duplicate_question_key`; an unused key fails with `unreferenced_question`.
 Inline question text uses the same `$...$` / `$$...$$` KaTeX notation as the
-question shapes above.
+question shapes above. One expression stays one math segment: `$L(4)=19$`, not
+`$L$(4) = 19`; `$f(x)=3x^2-5x$`, not `$f$($x$) = 3$x^{2}$ - 5$x$`. Inside math
+use LaTeX only (`\pi`, `\sqrt{a}`, `\le`, `\cdot`, `^\circ\text{C}`), and write
+a literal dollar sign in a price as `\$`.
 
 ## Vocabulary
 
